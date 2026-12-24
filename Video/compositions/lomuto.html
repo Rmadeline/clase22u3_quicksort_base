@@ -1,0 +1,470 @@
+<template>
+  <style>
+    @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf9f5;
+      color: #141413;
+      font-family: "Inter", sans-serif;
+      overflow: hidden;
+    }
+
+    .lm-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 68px 100px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.14);
+      padding-bottom: 18px;
+    }
+
+    .lm-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #57534e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lm-spike { color: #cc785c; font-size: 28px; }
+
+    .lm-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-weight: 400;
+      font-size: 68px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+
+    .lm-counters {
+      display: flex;
+      gap: 24px;
+    }
+
+    .lm-counter {
+      background: #efe9de;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 10px;
+      padding: 12px 24px;
+      min-width: 210px;
+      text-align: center;
+    }
+
+    .lm-c-lbl {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+    }
+
+    .lm-c-stack {
+      position: relative;
+      height: 52px;
+    }
+
+    .lm-c-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 46px;
+      font-weight: 700;
+      color: #141413;
+      line-height: 1;
+    }
+
+    .lm-c-val.is-accent { color: #a95439; }
+
+    .lm-body {
+      display: flex;
+      gap: 48px;
+      align-items: center;
+      flex: 1;
+      margin-top: 18px;
+    }
+
+    .lm-left {
+      flex: 1.15;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .lm-arena {
+      position: relative;
+      height: 360px;
+      background: #efe9de;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08), 0 4px 16px rgba(20, 20, 19, 0.04);
+    }
+
+    .lm-slot-idx {
+      position: absolute;
+      top: 238px;
+      width: 116px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+    }
+
+    .lm-tile {
+      position: absolute;
+      top: 108px;
+      left: 0px;
+      width: 116px;
+      height: 116px;
+      border-radius: 10px;
+      background: #faf9f5;
+      border: 2px solid rgba(20, 20, 19, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 46px;
+      font-weight: 700;
+      color: #141413;
+      z-index: 3;
+    }
+
+    .lm-tile.is-pivot {
+      background: #cc785c;
+      color: #faf9f5;
+      border-color: #cc785c;
+      z-index: 4;
+    }
+
+    .lm-ptr {
+      position: absolute;
+      left: 0px;
+      width: 116px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      z-index: 5;
+    }
+
+    #lm-ptr-j { top: 28px; color: #141413; }
+    #lm-ptr-i { top: 278px; color: #3e7b5b; }
+
+    .lm-badge-piv {
+      position: absolute;
+      top: 24px;
+      left: 742px;
+      width: 164px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #a95439;
+    }
+
+    .lm-status {
+      position: relative;
+      margin-top: 24px;
+      background: #181715;
+      color: #faf9f5;
+      border-radius: 10px;
+      height: 78px;
+      overflow: hidden;
+    }
+
+    .lm-st-item {
+      position: absolute;
+      inset: 0;
+      padding: 0 28px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lm-status-tag {
+      color: #e8a55a;
+      font-weight: 700;
+    }
+
+    .lm-note {
+      margin-top: 18px;
+      font-size: 28px;
+      color: #57534e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      white-space: nowrap;
+    }
+
+    .lm-code-panel {
+      flex: 0.85;
+      background: #181715;
+      border: 1px solid rgba(250, 249, 245, 0.14);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(20, 20, 19, 0.12);
+    }
+
+    .lm-code-head {
+      background: #252320;
+      padding: 15px 24px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: rgba(250, 249, 245, 0.85);
+      border-bottom: 1px solid rgba(250, 249, 245, 0.12);
+    }
+
+    .lm-code-body {
+      padding: 20px 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      line-height: 1.56;
+      color: #faf9f5;
+    }
+
+    .lm-cl {
+      padding: 2px 10px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+
+    .kw { color: #cc785c; }
+    .fn { color: #5db8a6; }
+    .num { color: #e8a55a; }
+  </style>
+
+  <div id="root" data-composition-id="lomuto" data-width="1920" data-height="1080">
+    <div id="lm-clip" class="clip lm-canvas" data-start="0" data-duration="19" data-beat="0">
+      <div id="lm-head" class="lm-head">
+        <div>
+          <div class="lm-kicker"><span class="lm-spike">&#10033;</span><span>ParticionadorLomuto.java &middot; muestra de Main.java</span></div>
+          <h2 class="lm-title">Particionamiento Lomuto paso a paso</h2>
+        </div>
+        <div class="lm-counters">
+          <div class="lm-counter">
+            <div class="lm-c-lbl">comparaciones</div>
+            <div class="lm-c-stack" data-layout-allow-overlap>
+              <div id="lm-cp-0" class="lm-c-val">0</div>
+              <div id="lm-cp-1" class="lm-c-val">1</div>
+              <div id="lm-cp-2" class="lm-c-val">2</div>
+              <div id="lm-cp-3" class="lm-c-val">3</div>
+              <div id="lm-cp-4" class="lm-c-val">4</div>
+              <div id="lm-cp-5" class="lm-c-val">5</div>
+            </div>
+          </div>
+          <div class="lm-counter">
+            <div class="lm-c-lbl">intercambios</div>
+            <div class="lm-c-stack" data-layout-allow-overlap>
+              <div id="lm-sw-0" class="lm-c-val is-accent">0</div>
+              <div id="lm-sw-1" class="lm-c-val is-accent">1</div>
+              <div id="lm-sw-2" class="lm-c-val is-accent">2</div>
+              <div id="lm-sw-3" class="lm-c-val is-accent">3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lm-body" class="lm-body">
+        <div class="lm-left">
+          <div class="lm-arena" data-layout-allow-overflow>
+            <div class="lm-badge-piv" id="lm-piv-lbl">pivote=10</div>
+            <div id="lm-ptr-j" class="lm-ptr">j &#9662;</div>
+            <div id="lm-ptr-i" class="lm-ptr">&#9652; i</div>
+
+            <div id="lm-t-18" class="lm-tile">18</div>
+            <div id="lm-t-7"  class="lm-tile">7</div>
+            <div id="lm-t-25" class="lm-tile">25</div>
+            <div id="lm-t-4"  class="lm-tile">4</div>
+            <div id="lm-t-15" class="lm-tile">15</div>
+            <div id="lm-t-10" class="lm-tile is-pivot">10</div>
+
+            <div class="lm-slot-idx" style="left:66px">0</div>
+            <div class="lm-slot-idx" style="left:206px">1</div>
+            <div class="lm-slot-idx" style="left:346px">2</div>
+            <div class="lm-slot-idx" style="left:486px">3</div>
+            <div class="lm-slot-idx" style="left:626px">4</div>
+            <div class="lm-slot-idx" style="left:766px">5</div>
+          </div>
+
+          <div class="lm-status" data-layout-allow-overlap>
+            <div id="lm-s0" class="lm-st-item"><span>Inicio: pivote = 10, i = -1</span><span class="lm-status-tag">izq=0, der=5</span></div>
+            <div id="lm-s1" class="lm-st-item"><span>j=0: 18 &gt; 10 (no mueve i)</span><span class="lm-status-tag">comp=1</span></div>
+            <div id="lm-s2" class="lm-st-item"><span>j=1: 7 &le; 10 &rarr; i=0</span><span class="lm-status-tag">comp=2</span></div>
+            <div id="lm-s3" class="lm-st-item"><span>swap(0,1): 18 &harr; 7</span><span class="lm-status-tag">swaps=1</span></div>
+            <div id="lm-s4" class="lm-st-item"><span>j=2: 25 &gt; 10 (avanza j)</span><span class="lm-status-tag">comp=3</span></div>
+            <div id="lm-s5" class="lm-st-item"><span>j=3: 4 &le; 10 &rarr; i=1</span><span class="lm-status-tag">comp=4</span></div>
+            <div id="lm-s6" class="lm-st-item"><span>swap(1,3): 18 &harr; 4</span><span class="lm-status-tag">swaps=2</span></div>
+            <div id="lm-s7" class="lm-st-item"><span>j=4: 15 &gt; 10 (fin bucle)</span><span class="lm-status-tag">comp=5</span></div>
+            <div id="lm-s8" class="lm-st-item"><span>swap(2,5): 25 &harr; 10</span><span class="lm-status-tag">swaps=3</span></div>
+            <div id="lm-s9" class="lm-st-item"><span>pivoteIdx=2 &rarr; [7, 4, 10, 18, 15, 25]</span><span class="lm-status-tag">LISTO</span></div>
+          </div>
+
+          <div class="lm-note">
+            <span>Regla: <strong style="color:#141413">if (a != b) intercambios++</strong></span>
+            <span>Resultado: <strong style="color:#a95439">pivoteIdx = 2</strong></span>
+          </div>
+        </div>
+
+        <div class="lm-code-panel">
+          <div class="lm-code-head">ParticionadorLomuto.java &middot; líneas 32-46</div>
+          <div class="lm-code-body">
+            <div id="lm-c1" class="lm-cl"><span class="kw">int</span> pivote = arr[der];</div>
+            <div id="lm-c2" class="lm-cl"><span class="kw">int</span> i = izq - <span class="num">1</span>;</div>
+            <div id="lm-c3" class="lm-cl"><span class="kw">for</span> (<span class="kw">int</span> j = izq; j &lt; der; j++) {</div>
+            <div id="lm-c4" class="lm-cl">  comparaciones++;</div>
+            <div id="lm-c5" class="lm-cl">  <span class="kw">if</span> (arr[j] &lt;= pivote) {</div>
+            <div id="lm-c6" class="lm-cl">    i++;</div>
+            <div id="lm-c7" class="lm-cl">    <span class="fn">intercambiar</span>(arr, i, j);</div>
+            <div id="lm-c8" class="lm-cl">  }</div>
+            <div id="lm-c9" class="lm-cl">}</div>
+            <div id="lm-c10" class="lm-cl"><span class="fn">intercambiar</span>(arr, i + <span class="num">1</span>, der);</div>
+            <div id="lm-c11" class="lm-cl"><span class="kw">return</span> i + <span class="num">1</span>;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const X = [66, 206, 346, 486, 626, 766];
+
+    // Pure deterministic stacked-layer switches (100% seek-safe)
+    const compIds = ["#lm-cp-0","#lm-cp-1","#lm-cp-2","#lm-cp-3","#lm-cp-4","#lm-cp-5"];
+    const swapIds = ["#lm-sw-0","#lm-sw-1","#lm-sw-2","#lm-sw-3"];
+    const stIds = ["#lm-s0","#lm-s1","#lm-s2","#lm-s3","#lm-s4","#lm-s5","#lm-s6","#lm-s7","#lm-s8","#lm-s9"];
+
+    function initOnlyFirst(ids) {
+      ids.forEach((id, idx) => {
+        tl.fromTo(id, { opacity: idx === 0 ? 1 : 0 }, { opacity: idx === 0 ? 1 : 0, duration: 0.01 }, 0);
+      });
+    }
+    function switchTo(ids, activeIdx, t) {
+      ids.forEach((id, idx) => {
+        tl.to(id, { opacity: idx === activeIdx ? 1 : 0, duration: 0.06 }, t);
+      });
+    }
+    function hlLine(t, id, on) {
+      tl.to(id, {
+        backgroundColor: on ? "rgba(204,120,92,0.28)" : "rgba(204,120,92,0)",
+        duration: 0.14
+      }, t);
+    }
+    function swapTiles(t, idA, xA, idB, xB) {
+      tl.to(idA, { y: -42, duration: 0.16, ease: "power2.out" }, t);
+      tl.to(idB, { y: 42, duration: 0.16, ease: "power2.out" }, t);
+      tl.to(idA, { x: xB, duration: 0.28, ease: "power3.inOut" }, t + 0.14);
+      tl.to(idB, { x: xA, duration: 0.28, ease: "power3.inOut" }, t + 0.14);
+      tl.to([idA, idB], { y: 0, duration: 0.16, ease: "power2.in" }, t + 0.36);
+    }
+
+    initOnlyFirst(compIds);
+    initOnlyFirst(swapIds);
+    initOnlyFirst(stIds);
+
+    tl.fromTo("#lm-t-18", { x: X[0], y: 0 }, { x: X[0], y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-t-7",  { x: X[1], y: 0 }, { x: X[1], y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-t-25", { x: X[2], y: 0 }, { x: X[2], y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-t-4",  { x: X[3], y: 0 }, { x: X[3], y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-t-15", { x: X[4], y: 0 }, { x: X[4], y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-t-10", { x: X[5], y: 0 }, { x: X[5], y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-ptr-j", { x: X[0], opacity: 0 }, { x: X[0], opacity: 0, duration: 0.01 }, 0);
+    tl.fromTo("#lm-ptr-i", { x: -10, opacity: 0 }, { x: -10, opacity: 0, duration: 0.01 }, 0);
+
+    tl.fromTo("#lm-head", { opacity: 0.9, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 0.0);
+    tl.fromTo("#lm-body", { opacity: 0.9, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "expo.out" }, 0.04);
+
+    // Init
+    hlLine(0.6, "#lm-c1", true);
+    hlLine(1.1, "#lm-c2", true);
+    tl.to("#lm-ptr-i", { opacity: 1, duration: 0.3 }, 1.1);
+    hlLine(1.9, "#lm-c1", false); hlLine(1.9, "#lm-c2", false);
+
+    // j=0 (comp=1)
+    tl.to("#lm-ptr-j", { opacity: 1, x: X[0], duration: 0.25 }, 2.2);
+    hlLine(2.4, "#lm-c4", true); hlLine(2.5, "#lm-c5", true);
+    switchTo(compIds, 1, 2.4); switchTo(stIds, 1, 2.4);
+    tl.to("#lm-t-18", { borderColor: "#cc785c", duration: 0.18 }, 2.5);
+    tl.to("#lm-t-18", { borderColor: "rgba(20,20,19,0.22)", duration: 0.28 }, 3.3);
+    hlLine(3.8, "#lm-c4", false); hlLine(3.8, "#lm-c5", false);
+
+    // j=1 (comp=2, i=0, swap(0,1) -> swaps=1)
+    tl.to("#lm-ptr-j", { x: X[1], duration: 0.3, ease: "power3.inOut" }, 4.2);
+    hlLine(4.6, "#lm-c4", true); hlLine(4.7, "#lm-c5", true);
+    switchTo(compIds, 2, 4.6); switchTo(stIds, 2, 4.6);
+    tl.to("#lm-t-7", { backgroundColor: "#e4efe9", borderColor: "#3e7b5b", color: "#1f4d36", duration: 0.2 }, 4.8);
+    tl.to("#lm-ptr-i", { x: X[0], duration: 0.3, ease: "power3.inOut" }, 5.1);
+    hlLine(5.2, "#lm-c6", true); hlLine(5.3, "#lm-c7", true);
+    switchTo(swapIds, 1, 5.45); switchTo(stIds, 3, 5.45);
+    swapTiles(5.45, "#lm-t-18", X[0], "#lm-t-7", X[1]);
+    hlLine(6.6, "#lm-c4", false); hlLine(6.6, "#lm-c5", false); hlLine(6.6, "#lm-c6", false); hlLine(6.6, "#lm-c7", false);
+
+    // j=2 (comp=3)
+    tl.to("#lm-ptr-j", { x: X[2], duration: 0.3, ease: "power3.inOut" }, 7.1);
+    hlLine(7.6, "#lm-c4", true); hlLine(7.7, "#lm-c5", true);
+    switchTo(compIds, 3, 7.6); switchTo(stIds, 4, 7.6);
+    tl.to("#lm-t-25", { borderColor: "#cc785c", duration: 0.18 }, 7.7);
+    tl.to("#lm-t-25", { borderColor: "rgba(20,20,19,0.22)", duration: 0.28 }, 8.5);
+    hlLine(9.0, "#lm-c4", false); hlLine(9.0, "#lm-c5", false);
+
+    // j=3 (comp=4, i=1, swap(1,3) -> swaps=2)
+    tl.to("#lm-ptr-j", { x: X[3], duration: 0.3, ease: "power3.inOut" }, 9.2);
+    hlLine(9.6, "#lm-c4", true); hlLine(9.7, "#lm-c5", true);
+    switchTo(compIds, 4, 9.6); switchTo(stIds, 5, 9.6);
+    tl.to("#lm-t-4", { backgroundColor: "#e4efe9", borderColor: "#3e7b5b", color: "#1f4d36", duration: 0.2 }, 9.8);
+    tl.to("#lm-ptr-i", { x: X[1], duration: 0.3, ease: "power3.inOut" }, 10.1);
+    hlLine(10.2, "#lm-c6", true); hlLine(10.3, "#lm-c7", true);
+    switchTo(swapIds, 2, 10.45); switchTo(stIds, 6, 10.45);
+    swapTiles(10.45, "#lm-t-18", X[1], "#lm-t-4", X[3]);
+    hlLine(11.6, "#lm-c4", false); hlLine(11.6, "#lm-c5", false); hlLine(11.6, "#lm-c6", false); hlLine(11.6, "#lm-c7", false);
+
+    // j=4 (comp=5)
+    tl.to("#lm-ptr-j", { x: X[4], duration: 0.3, ease: "power3.inOut" }, 12.1);
+    hlLine(12.6, "#lm-c4", true); hlLine(12.7, "#lm-c5", true);
+    switchTo(compIds, 5, 12.6); switchTo(stIds, 7, 12.6);
+    tl.to("#lm-t-15", { borderColor: "#cc785c", duration: 0.18 }, 12.7);
+    tl.to("#lm-t-15", { borderColor: "rgba(20,20,19,0.22)", duration: 0.28 }, 13.5);
+    hlLine(14.0, "#lm-c4", false); hlLine(14.0, "#lm-c5", false);
+
+    // Final swap (2,5) -> swaps=3 -> [7, 4, 10, 18, 15, 25]
+    tl.to("#lm-ptr-j", { opacity: 0, duration: 0.2 }, 14.0);
+    tl.to("#lm-piv-lbl", { opacity: 0, duration: 0.2 }, 14.0);
+    hlLine(14.3, "#lm-c10", true);
+    switchTo(swapIds, 3, 14.35); switchTo(stIds, 8, 14.35);
+    swapTiles(14.35, "#lm-t-25", X[2], "#lm-t-10", X[5]);
+    hlLine(15.75, "#lm-c10", false); hlLine(15.8, "#lm-c11", true);
+    switchTo(stIds, 9, 15.8);
+    tl.to("#lm-t-10", { scale: 1.09, duration: 0.25, ease: "power3.out" }, 15.85);
+    tl.to("#lm-t-10", { scale: 1, duration: 0.3, ease: "power2.inOut" }, 16.15);
+    tl.to("#lm-ptr-i", { opacity: 0, duration: 0.25 }, 16.35);
+
+    // Exit
+    tl.to(["#lm-head", "#lm-body"], { opacity: 0.18, x: -24, duration: 0.16, ease: "power3.in" }, 18.84);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["lomuto"] = tl;
+  </script>
+</template>
