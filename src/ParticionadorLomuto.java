@@ -28,7 +28,7 @@ public class ParticionadorLomuto {
     // - Mantener i = izq - 1.
     // - Recorrer j desde izq hasta der - 1 incrementando comparaciones en cada evaluacion.
     // - Si arr[j] <= pivote, incrementar i y llamar intercambiar(arr, i, j).
-    // - Al terminar, llamar intercambiar(arr, i + 1, der) y retornar i + 1.
+    // - Al terminar, llamar intercambiar(arr, i + 1, der) y retornar i + 1..
     public int particionar(int[] arr, int izq, int der) {
         return izq;
     }
