@@ -1,0 +1,314 @@
+<template>
+  <style>
+    @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf9f5;
+      color: #141413;
+      font-family: "Inter", sans-serif;
+      overflow: hidden;
+    }
+
+    .pv-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 72px 104px 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pv-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #57534e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pv-spike { color: #cc785c; font-size: 28px; }
+
+    .pv-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-weight: 400;
+      font-size: 76px;
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      margin-top: 10px;
+    }
+
+    .pv-cols {
+      display: flex;
+      gap: 44px;
+      flex: 1;
+      margin-top: 28px;
+    }
+
+    .pv-col {
+      flex: 1;
+      background: #efe9de;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 14px;
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08), 0 4px 16px rgba(20, 20, 19, 0.04);
+    }
+
+    .pv-col.is-central {
+      border-color: rgba(204, 120, 92, 0.7);
+      border-width: 2px;
+    }
+
+    .pv-col-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #57534e;
+    }
+
+    .pv-col.is-central .pv-col-tag { color: #a95439; }
+
+    .pv-col-name {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 48px;
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .pv-code {
+      background: #181715;
+      color: #faf9f5;
+      border-radius: 10px;
+      padding: 20px 22px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      line-height: 1.54;
+      white-space: pre;
+    }
+
+    .kw { color: #cc785c; }
+    .fn { color: #5db8a6; }
+    .num { color: #e8a55a; }
+
+    .pv-mini-stage {
+      position: relative;
+      height: 158px;
+      margin-top: 28px;
+    }
+
+    .pv-row-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+      margin-bottom: 22px;
+    }
+
+    .pv-arr {
+      position: relative;
+      display: flex;
+      gap: 10px;
+    }
+
+    .pv-cell {
+      width: 78px;
+      height: 78px;
+      background: #faf9f5;
+      border: 1.5px solid rgba(20, 20, 19, 0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .pv-cell.is-piv {
+      background: #cc785c;
+      color: #faf9f5;
+      border-color: #cc785c;
+      z-index: 6;
+    }
+
+    .pv-cell.is-mid {
+      background: #181715;
+      color: #faf9f5;
+      border-color: #181715;
+      z-index: 6;
+    }
+
+    .pv-split {
+      margin-top: 18px;
+      background: #faf9f5;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+    }
+
+    .pv-part-l {
+      background: #e4efe9;
+      color: #1f4d36;
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .pv-part-p {
+      background: #cc785c;
+      color: #faf9f5;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .pv-part-r {
+      background: #ece3d4;
+      color: #57534e;
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .pv-foot {
+      margin-top: 22px;
+      border-top: 1px solid rgba(20, 20, 19, 0.14);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 28px;
+      color: #141413;
+    }
+  </style>
+
+  <div id="root" data-composition-id="pivotes" data-width="1920" data-height="1080">
+    <div id="pv-clip" class="clip pv-canvas" data-start="0" data-duration="9" data-beat="0">
+      <div id="pv-header">
+        <div class="pv-kicker"><span class="pv-spike">&#10033;</span><span>QuickSortPivotes.java &middot; dos estrategias</span></div>
+        <h2 class="pv-title">La diferencia son solo dos líneas antes de particionar</h2>
+      </div>
+
+      <div id="pv-cols" class="pv-cols">
+        <!-- Pivote Final -->
+        <div id="pv-col-final" class="pv-col">
+          <div>
+            <div class="pv-col-tag">quickSortFinal</div>
+            <div class="pv-col-name">Pivote final (arr[der])</div>
+            <div class="pv-code"><span class="kw">if</span> (izq &lt; der) {
+  <span class="kw">int</span> p = <span class="fn">particionar</span>(arr, izq, der);
+  <span class="fn">quickSortFinal</span>(arr, izq, p-<span class="num">1</span>);
+  <span class="fn">quickSortFinal</span>(arr, p+<span class="num">1</span>, der);
+}</div>
+          </div>
+
+          <div>
+            <div class="pv-mini-stage">
+              <div class="pv-row-label">ordenado: elige arr[7] = 8</div>
+              <div class="pv-arr">
+                <div class="pv-cell">1</div>
+                <div class="pv-cell">2</div>
+                <div class="pv-cell">3</div>
+                <div class="pv-cell">4</div>
+                <div class="pv-cell">5</div>
+                <div class="pv-cell">6</div>
+                <div class="pv-cell">7</div>
+                <div id="pv-f8" class="pv-cell is-piv">8</div>
+              </div>
+            </div>
+            <div id="pv-split-final" class="pv-split">
+              <div class="pv-part-l" style="flex:7">7 elementos [1..7]</div>
+              <div class="pv-part-p">8</div>
+              <div class="pv-part-r" style="flex:1">&empty;</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pivote Central -->
+        <div id="pv-col-central" class="pv-col is-central">
+          <div>
+            <div class="pv-col-tag">quickSortCentral</div>
+            <div class="pv-col-name">Pivote central (medio &harr; der)</div>
+            <div class="pv-code"><span class="kw">if</span> (izq &lt; der) {
+  <span class="kw">int</span> m = izq + (der - izq) / <span class="num">2</span>;
+  <span class="fn">intercambiar</span>(arr, m, der);
+  <span class="kw">int</span> p = <span class="fn">particionar</span>(arr, izq, der);
+}</div>
+          </div>
+
+          <div>
+            <div class="pv-mini-stage">
+              <div class="pv-row-label">medio = 0 + (7-0)/2 = 3 &rarr; swap(3, 7)</div>
+              <div class="pv-arr">
+                <div class="pv-cell">1</div>
+                <div class="pv-cell">2</div>
+                <div class="pv-cell">3</div>
+                <div id="pv-c4" class="pv-cell is-piv">4</div>
+                <div class="pv-cell">5</div>
+                <div class="pv-cell">6</div>
+                <div class="pv-cell">7</div>
+                <div id="pv-c8" class="pv-cell is-mid">8</div>
+              </div>
+            </div>
+            <div id="pv-split-central" class="pv-split">
+              <div class="pv-part-l" style="flex:3">[1, 2, 3]</div>
+              <div class="pv-part-p">4</div>
+              <div class="pv-part-r" style="flex:4">[5, 6, 7, 8]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pv-foot" class="pv-foot">
+        <span><strong>Fórmula segura:</strong> izq + (der - izq) / 2 evita overflow entero</span>
+        <span><strong>Costo extra:</strong> el swap previo suma en intercambios si medio != der</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#pv-header", { opacity: 0.9, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 0.0);
+    tl.fromTo("#pv-col-final", { opacity: 0.88, x: -16 }, { opacity: 1, x: 0, duration: 0.28, ease: "expo.out" }, 0.04);
+    tl.fromTo("#pv-col-central", { opacity: 0.88, x: 16 }, { opacity: 1, x: 0, duration: 0.28, ease: "expo.out" }, 0.08);
+
+    // Highlight final skewed partition
+    tl.fromTo("#pv-split-final", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, ease: "expo.out" }, 1.8);
+    tl.fromTo("#pv-f8", { scale: 1 }, { scale: 1.09, duration: 0.25, ease: "power2.out" }, 1.9);
+    tl.to("#pv-f8", { scale: 1, duration: 0.28, ease: "power2.inOut" }, 2.2);
+
+    // Animate actual swap of 4 (idx 3) and 8 (idx 7): delta = 4 * (78+10) = 352px (local t=4.2s -> abs 37.2s)
+    tl.fromTo("#pv-c4", { x: 0, y: 0 }, { y: -14, duration: 0.14, ease: "power2.out" }, 4.15);
+    tl.fromTo("#pv-c8", { x: 0, y: 0 }, { y: 18, duration: 0.14, ease: "power2.out" }, 4.15);
+    tl.to("#pv-c4", { x: 352, duration: 0.34, ease: "power3.inOut" }, 4.28);
+    tl.to("#pv-c8", { x: -352, duration: 0.34, ease: "power3.inOut" }, 4.28);
+    tl.to(["#pv-c4", "#pv-c8"], { y: 0, duration: 0.14, ease: "power2.in" }, 4.58);
+
+    tl.fromTo("#pv-split-central", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 4.95);
+    tl.fromTo("#pv-foot", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 5.6);
+
+    // Snappy handoff at cut
+    tl.to(["#pv-header", "#pv-cols", "#pv-foot"], { opacity: 0.18, x: -24, duration: 0.16, ease: "power3.in" }, 8.84);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["pivotes"] = tl;
+  </script>
+</template>

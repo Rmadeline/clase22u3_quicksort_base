@@ -1,0 +1,304 @@
+<template>
+  <style>
+    @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf9f5;
+      color: #141413;
+      font-family: "Inter", sans-serif;
+      overflow: hidden;
+    }
+
+    .cp-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 72px 104px 66px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cp-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #57534e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cp-spike { color: #cc785c; font-size: 28px; }
+
+    .cp-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-weight: 400;
+      font-size: 76px;
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      margin-top: 10px;
+    }
+
+    .cp-cases {
+      position: relative;
+      flex: 1;
+      margin-top: 28px;
+    }
+
+    .cp-case {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #efe9de;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 14px;
+      padding: 40px 48px;
+      box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08), 0 4px 16px rgba(20, 20, 19, 0.04);
+    }
+
+    .cp-case-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.12);
+      padding-bottom: 18px;
+    }
+
+    .cp-case-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 54px;
+    }
+
+    .cp-case-arr {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+    }
+
+    .cp-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+      margin: 26px 0;
+    }
+
+    .cp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cp-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .cp-row-name {
+      font-family: "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .cp-row-metrics {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #141413;
+    }
+
+    .cp-row-metrics .is-coral { color: #a95439; }
+    .cp-row-metrics .is-ok { color: #3e7b5b; }
+
+    .cp-track {
+      width: 100%;
+      height: 54px;
+      background: #faf9f5;
+      border: 1px solid rgba(20, 20, 19, 0.12);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .cp-bar {
+      height: 100%;
+      border-radius: 7px 0 0 7px;
+      transform-origin: left center;
+    }
+
+    .cp-bar-final-rand { width: 39.3%; background: #3e7b5b; }   /* 11 / 28 */
+    .cp-bar-cent-rand  { width: 60.7%; background: #181715; }   /* 17 / 28 */
+    .cp-bar-final-ord  { width: 100%;  background: #cc785c; }   /* 28 / 28 */
+    .cp-bar-cent-ord   { width: 46.4%; background: #3e7b5b; }   /* 13 / 28 */
+
+    .cp-bar-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+    }
+
+    .cp-insight {
+      background: #181715;
+      color: #faf9f5;
+      border-radius: 10px;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 29px;
+    }
+
+    .cp-insight-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: #e8a55a;
+    }
+
+    .cp-scale-note {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+    }
+    #cp-rand, #cp-ord { opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="comparacion" data-width="1920" data-height="1080">
+    <div id="cp-clip" class="clip cp-canvas" data-start="0" data-duration="13" data-beat="0">
+      <div id="cp-header">
+        <div class="cp-kicker"><span class="cp-spike">&#10033;</span><span>Resultados reales &middot; Main.java (MetricasQuickSort)</span></div>
+        <h2 class="cp-title">Comparaciones medidas en ejecución real</h2>
+      </div>
+
+      <div class="cp-cases">
+        <!-- Caso 1: Aleatorio (0 - 6.2 s) -->
+        <div id="cp-rand" class="cp-case">
+          <div class="cp-case-top">
+            <div class="cp-case-title">Caso 1: Arreglo aleatorio</div>
+            <div class="cp-case-arr">{38, 27, 43, 3, 9, 82, 10}</div>
+          </div>
+
+          <div class="cp-rows">
+            <div class="cp-row">
+              <div class="cp-row-head">
+                <span class="cp-row-name">Pivote final (arr[der])</span>
+                <span class="cp-row-metrics"><span class="is-ok">11 comp</span> &middot; 5 intercambios</span>
+              </div>
+              <div class="cp-track">
+                <div id="cp-bf-rand" class="cp-bar cp-bar-final-rand"></div>
+              </div>
+              <div class="cp-bar-sub">Primer pivote = 10 divide en [3, 9] y [38, 27, 82, 43]</div>
+            </div>
+
+            <div class="cp-row">
+              <div class="cp-row-head">
+                <span class="cp-row-name">Pivote central (medio &harr; der)</span>
+                <span class="cp-row-metrics">17 comp &middot; 9 intercambios</span>
+              </div>
+              <div class="cp-track">
+                <div id="cp-bc-rand" class="cp-bar cp-bar-cent-rand"></div>
+              </div>
+              <div class="cp-bar-sub">Primer medio = arr[3] = 3 (mínimo) + intercambios previos</div>
+            </div>
+          </div>
+
+          <div class="cp-insight">
+            <span>En datos aleatorios, el pivote central <strong>no siempre gana</strong>.</span>
+            <span class="cp-insight-num">11 &lt; 17 comp</span>
+          </div>
+        </div>
+
+        <!-- Caso 2: Ordenado (6.2 - 12.6 s) -->
+        <div id="cp-ord" class="cp-case" data-hold="true">
+          <div class="cp-case-top">
+            <div class="cp-case-title">Caso 2: Arreglo ya ordenado</div>
+            <div class="cp-case-arr">{1, 2, 3, 4, 5, 6, 7, 8}</div>
+          </div>
+
+          <div class="cp-rows">
+            <div class="cp-row">
+              <div class="cp-row-head">
+                <span class="cp-row-name">Pivote final (arr[der])</span>
+                <span class="cp-row-metrics"><span class="is-coral">28 comp</span> &middot; 0 intercambios</span>
+              </div>
+              <div class="cp-track">
+                <div id="cp-bf-ord" class="cp-bar cp-bar-final-ord"></div>
+              </div>
+              <div class="cp-bar-sub">Peor caso O(n&sup2;): 7+6+5+4+3+2+1 = 28 (0 swaps pues a == b)</div>
+            </div>
+
+            <div class="cp-row">
+              <div class="cp-row-head">
+                <span class="cp-row-name">Pivote central (medio &harr; der)</span>
+                <span class="cp-row-metrics"><span class="is-ok">13 comp</span> &middot; 8 intercambios</span>
+              </div>
+              <div class="cp-track">
+                <div id="cp-bc-ord" class="cp-bar cp-bar-cent-ord"></div>
+              </div>
+              <div class="cp-bar-sub">Particiones equilibradas: 7 + 2 + 3 + 1 = 13 comparaciones</div>
+            </div>
+          </div>
+
+          <div class="cp-insight">
+            <span>Aquí el pivote central evita la degradación cuadrática.</span>
+            <span class="cp-insight-num">-53.6% comp</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="cp-note" class="cp-scale-note">
+        <span>Escala común de barras: 0 a 28 comparaciones</span>
+        <span>Salida verificada compilando y ejecutando src/Main.java</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Header
+    tl.fromTo("#cp-header", { opacity: 0.9, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 0.0);
+    tl.fromTo("#cp-note", { opacity: 0.75 }, { opacity: 1, duration: 0.25 }, 0.1);
+
+    // Hide Case 2 initially
+    tl.fromTo("#cp-ord", { autoAlpha: 0, x: 40 }, { autoAlpha: 0, x: 40, duration: 0.01 }, 0);
+
+    // Case 1: Aleatorio (0.2 - 6.0 s)
+    tl.fromTo("#cp-rand", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: "expo.out" }, 0.2);
+    tl.fromTo("#cp-bf-rand", { scaleX: 0 }, { scaleX: 1, duration: 0.72, ease: "power4.out" }, 1.1);
+    tl.fromTo("#cp-bc-rand", { scaleX: 0 }, { scaleX: 1, duration: 0.72, ease: "power4.out" }, 1.85);
+    // Subtle pulse on winning insight so 44.5-47.8s stays alive
+    tl.fromTo("#cp-rand .cp-insight-num", { scale: 1 }, { scale: 1.08, duration: 0.28, ease: "power2.out" }, 3.8);
+    tl.to("#cp-rand .cp-insight-num", { scale: 1, duration: 0.35, ease: "power2.inOut" }, 4.15);
+
+    // Transition to Case 2 (6.0 - 6.45 s)
+    tl.to("#cp-rand", { autoAlpha: 0, x: -40, duration: 0.32, ease: "power3.in" }, 5.95);
+    tl.fromTo("#cp-ord", { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.42, ease: "expo.out", immediateRender: false }, 6.18);
+
+    // Case 2: Ordenado bars (payoff!)
+    tl.fromTo("#cp-bf-ord", { scaleX: 0 }, { scaleX: 1, duration: 0.85, ease: "power4.out" }, 6.95);
+    tl.fromTo("#cp-bc-ord", { scaleX: 0 }, { scaleX: 1, duration: 0.75, ease: "power4.out" }, 8.05);
+    tl.fromTo("#cp-bc-ord", { opacity: 0.9 }, { opacity: 1, duration: 0.3 }, 8.85);
+
+    // Exit cleanly right at cut
+    tl.to(["#cp-header", "#cp-ord", "#cp-note"], { opacity: 0.18, x: -24, duration: 0.16, ease: "power3.in" }, 12.84);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["comparacion"] = tl;
+  </script>
+</template>

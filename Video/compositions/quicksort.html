@@ -1,0 +1,284 @@
+<template>
+  <style>
+    @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #faf9f5;
+      color: #141413;
+      font-family: "Inter", sans-serif;
+      overflow: hidden;
+    }
+
+    .qs-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 78px 110px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .qs-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #57534e;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .qs-spike { color: #cc785c; font-size: 30px; }
+
+    .qs-title {
+      font-family: "EB Garamond", Georgia, serif;
+      font-weight: 400;
+      font-size: 86px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-top: 16px;
+      color: #141413;
+    }
+
+    .qs-grid {
+      display: flex;
+      gap: 54px;
+      align-items: stretch;
+      margin-top: 32px;
+      flex: 1;
+    }
+
+    .qs-diagram {
+      flex: 1.15;
+      background: #efe9de;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 12px;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 34px;
+      box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08), 0 4px 16px rgba(20, 20, 19, 0.04);
+    }
+
+    .qs-step-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #57534e;
+      margin-bottom: 12px;
+    }
+
+    .qs-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .qs-seg {
+      height: 88px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      border: 1px solid rgba(20, 20, 19, 0.16);
+    }
+
+    .qs-seg-all {
+      width: 100%;
+      background: #faf9f5;
+      color: #141413;
+    }
+
+    .qs-seg-left {
+      flex: 2;
+      background: #e4efe9;
+      color: #1f4d36;
+      border-color: rgba(62, 123, 91, 0.4);
+    }
+
+    .qs-seg-pivot {
+      flex: 1.08;
+      background: #cc785c;
+      color: #faf9f5;
+      border-color: #cc785c;
+      font-size: 28px;
+    }
+
+    .qs-seg-right {
+      flex: 2;
+      background: #ece3d4;
+      color: #141413;
+    }
+
+    .qs-arrows {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 8px;
+      font-family: "Inter", sans-serif;
+      font-size: 28px;
+      color: #57534e;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .qs-code-panel {
+      flex: 1.08;
+      background: #181715;
+      border: 1px solid rgba(250, 249, 245, 0.14);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(20, 20, 19, 0.12);
+    }
+
+    .qs-code-head {
+      background: #252320;
+      padding: 16px 26px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: rgba(250, 249, 245, 0.85);
+      border-bottom: 1px solid rgba(250, 249, 245, 0.12);
+    }
+
+    .qs-code-body {
+      padding: 28px 24px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      line-height: 1.72;
+      color: #faf9f5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .qs-line {
+      padding: 3px 12px;
+      border-radius: 5px;
+      white-space: pre;
+    }
+
+    .qs-line.is-active {
+      background: rgba(204, 120, 92, 0.22);
+      border-left: 3px solid #cc785c;
+    }
+
+    .kw { color: #cc785c; }
+    .fn { color: #5db8a6; }
+    .num { color: #e8a55a; }
+    .cm { color: rgba(250, 249, 245, 0.5); }
+
+    .qs-bottom {
+      margin-top: 26px;
+      border-top: 1px solid rgba(20, 20, 19, 0.14);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 28px;
+      color: #141413;
+    }
+
+    .qs-mono-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      background: #efe9de;
+      border: 1px solid rgba(20, 20, 19, 0.14);
+      border-radius: 6px;
+      padding: 6px 14px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="quicksort" data-width="1920" data-height="1080">
+    <div id="qs-clip" class="clip qs-canvas" data-start="0" data-duration="8" data-beat="0">
+      <div id="qs-header">
+        <div class="qs-kicker"><span class="qs-spike">&#10033;</span><span>Divide y vencerás &middot; QuickSortPivotes.java</span></div>
+        <h2 class="qs-title">Dividir por un pivote y ordenar recursivamente</h2>
+      </div>
+
+      <div id="qs-main" class="qs-grid">
+        <div class="qs-diagram">
+          <div id="qs-s1">
+            <div class="qs-step-label">1. Subarreglo original [izq .. der]</div>
+            <div class="qs-bar-row">
+              <div class="qs-seg qs-seg-all">arr[izq .. der]</div>
+            </div>
+          </div>
+
+          <div id="qs-s2">
+            <div class="qs-step-label">2. particionar(arr, izq, der) fija el pivote</div>
+            <div class="qs-bar-row">
+              <div id="qs-left" class="qs-seg qs-seg-left">&le; pivote</div>
+              <div id="qs-piv" class="qs-seg qs-seg-pivot">pivoteIdx</div>
+              <div id="qs-right" class="qs-seg qs-seg-right">&gt; pivote</div>
+            </div>
+          </div>
+
+          <div id="qs-s3">
+            <div class="qs-arrows">
+              <span>&#8627; [izq .. pivoteIdx - 1]</span>
+              <span>posición final</span>
+              <span>&#8627; [pivoteIdx + 1 .. der]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="qs-code-panel">
+          <div class="qs-code-head">QuickSortPivotes.java &middot; líneas 38-44</div>
+          <div class="qs-code-body">
+            <div id="qs-l1" class="qs-line"><span class="kw">if</span> (izq &lt; der) {</div>
+            <div id="qs-l2" class="qs-line">  <span class="kw">int</span> p = <span class="fn">particionar</span>(arr, izq, der);</div>
+            <div id="qs-l3" class="qs-line">  <span class="fn">quickSort</span>(arr, izq, p - <span class="num">1</span>);</div>
+            <div id="qs-l4" class="qs-line">  <span class="fn">quickSort</span>(arr, p + <span class="num">1</span>, der);</div>
+            <div id="qs-l5" class="qs-line">}</div>
+            <div id="qs-l6" class="qs-line"><span class="cm">// copia intacta + reiniciar()</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="qs-bottom" class="qs-bottom">
+        <span>Cada ejecución guarda resultados en <span class="qs-mono-pill">MetricasQuickSort</span></span>
+        <span class="qs-mono-pill">datosOrdenados | comp | intercambios</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#qs-header", { opacity: 0.88, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "expo.out" }, 0.0);
+    tl.fromTo("#qs-main", { opacity: 0.88, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "expo.out" }, 0.04);
+
+    tl.fromTo("#qs-s1", { opacity: 0.35, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.6);
+    tl.fromTo("#qs-s2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 1.6);
+    tl.fromTo("#qs-l2", { backgroundColor: "rgba(204,120,92,0)" }, { backgroundColor: "rgba(204,120,92,0.24)", duration: 0.3 }, 1.6);
+    tl.fromTo("#qs-piv", { scale: 0.9 }, { scale: 1.05, duration: 0.35, ease: "power3.out" }, 2.1);
+    tl.to("#qs-piv", { scale: 1, duration: 0.35, ease: "power2.inOut" }, 2.45);
+
+    tl.to("#qs-l2", { backgroundColor: "rgba(204,120,92,0)", duration: 0.25 }, 3.4);
+    tl.fromTo("#qs-l3", { backgroundColor: "rgba(204,120,92,0)" }, { backgroundColor: "rgba(204,120,92,0.24)", duration: 0.3 }, 3.5);
+    tl.fromTo("#qs-l4", { backgroundColor: "rgba(204,120,92,0)" }, { backgroundColor: "rgba(204,120,92,0.24)", duration: 0.3 }, 4.2);
+    tl.fromTo("#qs-s3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 3.6);
+    tl.fromTo("#qs-bottom", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, ease: "expo.out" }, 5.0);
+
+    // Snappy handoff at cut
+    tl.to(["#qs-header", "#qs-main", "#qs-bottom"], { opacity: 0.18, x: -24, duration: 0.16, ease: "power3.in" }, 7.84);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["quicksort"] = tl;
+  </script>
+</template>
