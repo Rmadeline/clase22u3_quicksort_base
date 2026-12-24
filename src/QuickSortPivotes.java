@@ -12,7 +12,7 @@ public class QuickSortPivotes {
     //   ordenar recursivamente usando particionador.particionar(copia, izq, der)
     //   y retornar new MetricasQuickSort(copia, comparaciones, intercambios).
     // - Para pivote central: antes de particionar, calcular medio = izq + (der - izq) / 2
-    //   e intercambiar copia[medio] con copia[der].
+    //   e intercambiar copia[medio] con copia[der]....
     public MetricasQuickSort ordenarPivoteFinal(int[] original) {
         int[] copia = Arrays.copyOf(original, original.length);
         particionador.reiniciar();
